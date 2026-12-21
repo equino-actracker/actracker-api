@@ -1,5 +1,6 @@
 package ovh.equino.actracker.rest.spring.tag;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -25,6 +26,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -79,6 +81,19 @@ class TagControllerIntegrationTest implements ControllerIntegrationTest {
                 Arguments.of("Minimalistic tag", minimalTag()),
                 Arguments.of("Full tag", complexTag())
         );
+    }
+
+    @Test
+    void shouldDeleteTag() throws Exception {
+        // given
+        var tag = minimalTag();
+
+        // when
+        mockMvc.perform(delete(TAG_URL + "/" + tag.id()))
+                .andExpect(status().isOk());
+
+        // then
+        verify(tagApplicationService).deleteTag(tag.id());
     }
 
     @ParameterizedTest(name = "{0}")
