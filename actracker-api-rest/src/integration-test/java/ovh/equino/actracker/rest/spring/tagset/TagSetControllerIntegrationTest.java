@@ -1,5 +1,6 @@
 package ovh.equino.actracker.rest.spring.tagset;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -25,8 +26,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static ovh.equino.actracker.domain.tagset.TagSetTestData.complexTagSet;
@@ -79,6 +79,19 @@ class TagSetControllerIntegrationTest implements ControllerIntegrationTest {
                 Arguments.of("Minimalistic tag set", minimalTagSet()),
                 Arguments.of("Full tag set", complexTagSet())
         );
+    }
+
+    @Test
+    void shouldDeleteTagSet() throws Exception {
+        // given
+        var tagSet = minimalTagSet();
+
+        // when
+        mockMvc.perform(delete(TAGSET_URL + "/" + tagSet.id()))
+                .andExpect(status().isOk());
+
+        // then
+        verify(tagSetApplicationService).deleteTagSet(tagSet.id());
     }
 
     @ParameterizedTest(name = "{0}")
